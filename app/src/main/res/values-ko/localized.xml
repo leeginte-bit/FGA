@@ -334,7 +334,7 @@ FGO 버전이 인식되지 않거나 앱 복제 앱 안에서 실행 중이라�
     <string name="p_korean_patch_images">"한글화 패치 (일본 서버)"</string>
     <string name="p_korean_patch_images_summary">"일본 서버에서 한글화 패치를 쓸 때 한국어 버튼과 문구 이미지도 함께 찾습니다. 버튼이 화면에 없는 동안에는 확인이 조금 느려질 수 있습니다."</string>
     <string name="p_smart_battle">"자동 판단 전투 (실험 기능)"</string>
-    <string name="p_smart_battle_summary">"스킬 명령 대신 매 턴 NP 게이지와 사용 가능한 스킬을 보고 스킬과 보구를 정합니다. 돌리는 동안 어떤 스킬이 NP를 충전하는지 학습합니다."</string>
+    <string name="p_smart_battle_summary">"매 턴 NP 게이지와 사용 가능한 스킬을 보고 스킬과 보구를 정합니다. 스킬 명령에 적어 둔 턴은 그대로 따르므로, 스킬 순서가 중요한 첫 턴만 적어 둘 수 있습니다. 돌리는 동안 어떤 스킬이 NP를 충전하는지 학습합니다."</string>
     <string name="p_game_server_auto_detect">"자동 감지"</string>
     <string name="p_hide_sq_in_resource">"AP 회복수단에서 성정석 제외"</string>
     <string name="p_hide_sq_in_resource_summary">"이 설정을 활성화하면 실수로 성정석을 터치하여 AP 회복에 사용하지 않도록 성정석을 회복수단에서 제외합니다."</string>

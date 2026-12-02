@@ -32,8 +32,8 @@ interface IBattleConfig {
     val autoChooseTarget: Boolean
 
     /**
-     * Decide skills and NPs every turn from the battle screen, instead of following
-     * [skillCommand] and the skill spam settings.
+     * Decide skills and NPs every turn from the battle screen, instead of the skill spam
+     * settings. Turns that [skillCommand] has actions for still follow it.
      */
     val smartBattle: Boolean
 

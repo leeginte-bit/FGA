@@ -49,12 +49,17 @@ data class TurnPlan(
  * - No NP is ready, but known NP charges can fill a gauge: use those, then the rest as above.
  * - A Servant is at [EXPLORE_FROM_PERCENT] or more and has skills never used before: try its own
  *   skills, since many attackers charge their own NP. What they charge is learned for later turns.
+ * - On the first turn of a run, the Servant with the most NP tries its untried skills even below
+ *   [EXPLORE_FROM_PERCENT], so attackers that start at 0% still get going.
  * - Otherwise: attack with face cards and save the skills.
  */
 object SmartTurnPlanner {
     const val EXPLORE_FROM_PERCENT = 50
 
-    fun plan(servants: List<ServantState>): TurnPlan {
+    /**
+     * @param isFirstTurnOfRun lets the Servant with the most NP try its skills at any NP
+     */
+    fun plan(servants: List<ServantState>, isFirstTurnOfRun: Boolean = false): TurnPlan {
         val readyAttacker = servants
             .filter { it.isReady }
             .maxWithOrNull(byNpThenSlot)
@@ -69,7 +74,7 @@ object SmartTurnPlanner {
 
         knownChargePlan(servants)?.let { return it }
 
-        explorePlan(servants)?.let { return it }
+        explorePlan(servants, minNp = if (isFirstTurnOfRun) 0 else EXPLORE_FROM_PERCENT)?.let { return it }
 
         return TurnPlan.cardsOnly
     }
@@ -120,9 +125,9 @@ object SmartTurnPlanner {
                 } else null
             }
 
-    private fun explorePlan(servants: List<ServantState>): TurnPlan? =
+    private fun explorePlan(servants: List<ServantState>, minNp: Int): TurnPlan? =
         servants
-            .filter { it.np >= EXPLORE_FROM_PERCENT }
+            .filter { it.np >= minNp }
             .sortedWith(byNpThenSlot.reversed())
             .firstNotNullOfOrNull { candidate ->
                 val untried = candidate.readySkills

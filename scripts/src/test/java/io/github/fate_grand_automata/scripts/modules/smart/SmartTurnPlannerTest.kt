@@ -115,6 +115,21 @@ class SmartTurnPlannerTest {
     }
 
     @Test
+    fun `on the first turn of a run, the Servant with the most NP tries its skills at any NP`() {
+        val servants = listOf(
+            servant(a, 0, readySkills = listOf(0, 2)),
+            servant(b, 10, readySkills = listOf(1)),
+            servant(c, 0, readySkills = emptyList())
+        )
+
+        val plan = SmartTurnPlanner.plan(servants, isFirstTurnOfRun = true)
+
+        assertThat(plan.attacker).isEqualTo(b)
+        assertThat(plan.chargeSkills).containsExactly(SkillChoice(b, 1, b))
+        assertThat(SmartTurnPlanner.plan(servants)).isEqualTo(TurnPlan.cardsOnly)
+    }
+
+    @Test
     fun `no Servants means face cards only`() {
         assertThat(SmartTurnPlanner.plan(emptyList())).isEqualTo(TurnPlan.cardsOnly)
     }

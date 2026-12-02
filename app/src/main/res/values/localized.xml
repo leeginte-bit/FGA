@@ -119,7 +119,7 @@ Skills"</string>
     <string name="p_korean_patch_images">"Korean translation patch (JP)"</string>
     <string name="p_korean_patch_images_summary">"On the JP server, also look for the Korean versions of buttons and labels, for players using a Korean translation patch. Checks can take slightly longer while a button is not on screen."</string>
     <string name="p_smart_battle">"Smart battle (experimental)"</string>
-    <string name="p_smart_battle_summary">"Decides skills and NPs every turn from the NP gauges and the skills that are ready, instead of the skill command. Learns which skills charge NP while it runs."</string>
+    <string name="p_smart_battle_summary">"Decides skills and NPs every turn from the NP gauges and the skills that are ready. Turns written in the skill command still follow it, so a setup turn keeps its skill order. Learns which skills charge NP while it runs."</string>
     <string name="p_game_server_auto_detect">"Auto-detect"</string>
     <string name="p_spam_summary">"Danger mode requires Auto-targeting"</string>
     <string name="p_auto_choose_target">"Auto choose target"</string>

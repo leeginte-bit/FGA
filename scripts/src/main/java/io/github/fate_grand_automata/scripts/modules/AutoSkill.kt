@@ -22,6 +22,9 @@ class AutoSkill @Inject constructor(
         is AutoSkillAction.OrderChange -> caster.orderChange(action)
     }
 
+    /** Whether the skill command has anything to do on this wave and turn */
+    fun hasCommands(stage: Int, turn: Int) = skillCommand[stage, turn].isNotEmpty()
+
     fun execute(stage: Int, turn: Int): NPUsage {
         val commandList = skillCommand[stage, turn]
         var npUsage = NPUsage.none

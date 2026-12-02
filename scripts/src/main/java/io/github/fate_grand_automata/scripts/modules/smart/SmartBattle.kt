@@ -7,6 +7,7 @@ import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ServantTarget
 import io.github.fate_grand_automata.scripts.models.TeamSlot
 import io.github.fate_grand_automata.scripts.models.skills
+import io.github.fate_grand_automata.scripts.models.toFieldSlot
 import io.github.fate_grand_automata.scripts.modules.Caster
 import io.github.fate_grand_automata.scripts.modules.ServantTracker
 import io.github.fate_grand_automata.scripts.modules.SkillSpam
@@ -38,7 +39,26 @@ class SmartBattle @Inject constructor(
 
     private val knownCharge = mutableMapOf<TeamSlot, MutableMap<Int, Int>>()
 
-    fun playTurn(): NPUsage {
+    private var npsLastTurn = emptySet<FieldSlot>()
+
+    /**
+     * Remembers whose NPs were chosen this turn, by this class or by the skill command.
+     */
+    fun npsChosen(npUsage: NPUsage) {
+        npsLastTurn = npUsage.nps.map { it.toFieldSlot() }.toSet()
+    }
+
+    /**
+     * Some Servants (e.g. Aoko) transform when they use their NP. Tells [ServantTracker] about
+     * it before it checks the field, so the new form is kept as the same Servant.
+     * Does nothing for Servants that look the same as before.
+     */
+    fun checkTransformations() {
+        npsLastTurn.forEach { servantTracker.servantTransformed(it) }
+        npsLastTurn = emptySet()
+    }
+
+    fun playTurn(isFirstTurnOfRun: Boolean = false): NPUsage {
         val deployed = servantTracker.deployed.toMap()
 
         if (deployed.isEmpty()) {
@@ -48,7 +68,7 @@ class SmartBattle @Inject constructor(
         // Some delay for skill icons to be loaded
         SkillSpam.skillSpamDelay.wait()
 
-        val plan = SmartTurnPlanner.plan(readStates(deployed))
+        val plan = SmartTurnPlanner.plan(readStates(deployed), isFirstTurnOfRun)
         val attacker = plan.attacker ?: return NPUsage.none
 
         plan.chargeSkills.forEach { use(it, deployed) }

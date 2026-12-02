@@ -78,13 +78,28 @@ class Battle @Inject constructor(
             battleConfig.raidTurnDelaySeconds.seconds.wait()
         }
 
+        if (battleConfig.smartBattle) {
+            // Before beginTurn, so a Servant that transformed with its NP isn't taken for a new one
+            smartBattle.checkTransformations()
+        }
+
         servantTracker.beginTurn()
 
-        val npUsage = if (battleConfig.smartBattle) {
-            smartBattle.playTurn()
-        } else {
-            autoSkill.execute(state.stage, state.turn)
-                .also { skillSpam.spamSkills() }
+        val npUsage = when {
+            !battleConfig.smartBattle ->
+                autoSkill.execute(state.stage, state.turn)
+                    .also { skillSpam.spamSkills() }
+
+            // In smart battle, turns written in the skill command still follow it,
+            // e.g. a setup turn whose skill order matters
+            autoSkill.hasCommands(state.stage, state.turn) ->
+                autoSkill.execute(state.stage, state.turn)
+
+            else -> smartBattle.playTurn(isFirstTurnOfRun = state.stage == 0 && state.turn == 0)
+        }
+
+        if (battleConfig.smartBattle) {
+            smartBattle.npsChosen(npUsage)
         }
 
         val cards = clickAttack()
