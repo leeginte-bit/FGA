@@ -165,7 +165,14 @@ class Caster @Inject constructor(
         // Also triggers skill speedup for FGO servers with that feature
         locations.battle.extraInfoWindowCloseClick.click()
 
-        waitForAnimationToFinish()
+        // A transformation (e.g. Melusine's) takes much longer than a normal skill
+        if (!waitForAnimationToFinish()) {
+            waitForAnimationToFinish(15.seconds)
+        }
+
+        // Without a skill command, nothing says which skills transform, so every skill is checked.
+        // Does nothing when the Servant still looks the same.
+        servantTracker.servantTransformed(skill.fieldSlot())
 
         return true
     }
