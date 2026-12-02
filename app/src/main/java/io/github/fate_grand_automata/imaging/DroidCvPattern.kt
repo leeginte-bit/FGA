@@ -5,6 +5,7 @@ import io.github.lib_automata.Match
 import io.github.lib_automata.Pattern
 import io.github.lib_automata.Region
 import io.github.lib_automata.Size
+import io.github.lib_automata.VariantPattern
 import org.opencv.core.Core
 import org.opencv.core.CvType
 import org.opencv.core.Mat
@@ -101,7 +102,12 @@ class DroidCvPattern(
         return null  
     }
 
-    override fun findMatches(template: Pattern, similarity: Double) = sequence {
+    override fun findMatches(template: Pattern, similarity: Double): Sequence<Match> =
+        if (template is VariantPattern) {
+            template.findMatchesIn(this, similarity)
+        } else findMatchesOf(template, similarity)
+
+    private fun findMatchesOf(template: Pattern, similarity: Double) = sequence {
         val result = match(template)
 
         result?.use {
@@ -136,6 +142,11 @@ class DroidCvPattern(
     // Reads only the best score, so the result Mat is released before returning
     // instead of staying open in a suspended findMatches sequence
     override fun findBestMatch(template: Pattern, similarity: Double): Match? =
+        if (template is VariantPattern) {
+            template.findBestMatchIn(this, similarity)
+        } else findBestMatchOf(template, similarity)
+
+    private fun findBestMatchOf(template: Pattern, similarity: Double): Match? =
         match(template)?.use {
             val minMaxLocResult = Core.minMaxLoc(it)
             val score = minMaxLocResult.maxVal

@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.NoAccounts
 import androidx.compose.material.icons.filled.OfflineBolt
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.fate_grand_automata.R
@@ -31,6 +32,14 @@ fun LazyListScope.battleGroup(
                         it.serialize() to stringResource(it.stringRes)
                     }
                 )
+        )
+    }
+
+    item {
+        prefs.koreanPatchImages.SwitchPreference(
+            title = stringResource(R.string.p_korean_patch_images),
+            summary = stringResource(R.string.p_korean_patch_images_summary),
+            icon = icon(Icons.Default.Translate)
         )
     }
 

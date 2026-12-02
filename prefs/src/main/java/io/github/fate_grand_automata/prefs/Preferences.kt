@@ -23,6 +23,8 @@ class PreferencesImpl @Inject constructor(
 
     override var gameServer = GameServers.default
 
+    override val koreanPatchImages by prefs.koreanPatchImages
+
     private var battleConfigList by prefs.battleConfigList
 
     override val battleConfigs

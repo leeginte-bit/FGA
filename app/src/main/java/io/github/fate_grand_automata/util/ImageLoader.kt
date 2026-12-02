@@ -14,6 +14,7 @@ import io.github.fate_grand_automata.scripts.enums.MaterialEnum
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
 import io.github.lib_automata.ColorManager
 import io.github.lib_automata.Pattern
+import io.github.lib_automata.VariantPattern
 import org.opencv.android.Utils
 import org.opencv.imgcodecs.Imgcodecs
 import javax.inject.Inject
@@ -24,41 +25,53 @@ class ImageLoader @Inject constructor(
     @param:ApplicationContext val context: Context,
     private val colorManager: ColorManager
 ) : IImageLoader {
-    private fun createPattern(gameServer: GameServer, FileName: String): Pattern {
+    /**
+     * The asset folder to load [fileName] from for [gameServer]: the server's own folder if it has
+     * a custom copy of the image, otherwise the default (En) one.
+     */
+    private fun folderWithImage(gameServer: GameServer, fileName: String): String {
         val gameServerPath = gameServer.simple
-        val filePath = "$gameServerPath/$FileName"
 
-        val assets = context.assets
-
-        // load image from En by default or from current game server if a custom image exists
-        val gameServerWithImage = if (assets.list(gameServerPath)?.contains(FileName) == true) {
+        return if (context.assets.list(gameServerPath)?.contains(fileName) == true) {
             gameServerPath
         } else GameServers.default.simple
+    }
 
-        val inputStream = assets.open("$gameServerWithImage/${FileName}")
+    private fun createPattern(folder: String, fileName: String, tag: String): Pattern {
+        val inputStream = context.assets.open("$folder/$fileName")
 
         inputStream.use {
-            return DroidCvPattern(it, colorManager.isColor, filePath)
+            return DroidCvPattern(it, colorManager.isColor, tag)
         }
     }
+
+    private fun createPattern(gameServer: GameServer, fileName: String): Pattern =
+        createPattern(
+            folder = folderWithImage(gameServer, fileName),
+            fileName = fileName,
+            tag = "${gameServer.simple}/$fileName"
+        )
 
     private data class CacheKey(val name: String, val gameServer: GameServer?, val isColor: Boolean)
 
     private fun key(name: String, gameServer: GameServer? = null) = CacheKey(name, gameServer, colorManager.isColor)
 
     private var currentGameServer: GameServer = GameServers.default
+    private var currentKoreanPatch = false
     private var regionCachedPatterns = mutableMapOf<CacheKey, Pattern>()
 
     override operator fun get(img: Images, gameServer: GameServer?): Pattern = synchronized(regionCachedPatterns) {
         val path = img.path
 
         val server = prefs.gameServer
+        val koreanPatch = prefs.koreanPatchImages
 
         // Reload Patterns on Server change
-        if (currentGameServer != server) {
+        if (currentGameServer != server || currentKoreanPatch != koreanPatch) {
             clearImageCache()
 
             currentGameServer = server
+            currentKoreanPatch = koreanPatch
         }
 
         return regionCachedPatterns.getOrPut(key(path, gameServer)) {
@@ -68,9 +81,23 @@ class ImageLoader @Inject constructor(
 
     /**
      * When image is not available for the current server, use the image from NA server.
+     *
+     * With the Korean translation patch setting on the JP server, the image also matches the KR
+     * and En versions, since the patch replaces some of the game's Japanese text.
      */
     private fun loadPatternWithFallback(path: String, gameServer: GameServer?): Pattern {
-        return createPattern(gameServer ?: currentGameServer, path)
+        val server = gameServer ?: currentGameServer
+
+        if (gameServer == null && server is GameServer.Jp && currentKoreanPatch) {
+            val variants = listOf(server, GameServer.Kr, GameServers.default)
+                .map { folderWithImage(it, path) }
+                .distinct()
+                .map { folder -> createPattern(folder, path, tag = "$folder/$path") }
+
+            return variants.singleOrNull() ?: VariantPattern(variants)
+        }
+
+        return createPattern(server, path)
     }
 
     override fun clearImageCache() = synchronized(regionCachedPatterns) {

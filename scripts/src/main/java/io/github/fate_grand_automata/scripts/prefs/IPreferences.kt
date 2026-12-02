@@ -8,6 +8,12 @@ import kotlin.time.Duration
 interface IPreferences {
     var scriptMode: ScriptModeEnum
     var gameServer: GameServer
+
+    /**
+     * On the JP server, also look for the Korean (KR server) and English versions of template
+     * images, for players who use a Korean translation patch on the JP game.
+     */
+    val koreanPatchImages: Boolean
     val battleConfigs: List<IBattleConfig>
     var showGameServers: List<GameServer>
     var selectedServerConfigPref: IPerServerConfigPrefs

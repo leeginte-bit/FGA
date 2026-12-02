@@ -31,6 +31,8 @@ class PrefsCore @Inject constructor(
         GAME_SERVER_AUTO_DETECT
     )
 
+    val koreanPatchImages = maker.bool("korean_patch_images")
+
     val battleConfigList = maker.stringSet("autoskill_list")
 
     val storySkip = maker.bool("story_skip")
