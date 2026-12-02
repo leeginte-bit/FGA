@@ -66,6 +66,11 @@ interface AutomataApi {
     fun Region.isBlack(): Boolean
 
     /**
+     * The mean grayscale brightness of this region, from 0 (black) to 255 (white).
+     */
+    fun Region.brightness(): Double
+
+    /**
      * Reads the text in this region with OCR, after turning it into black text on white.
      *
      * @param outlinedText fills the holes of outlined glyphs before OCR

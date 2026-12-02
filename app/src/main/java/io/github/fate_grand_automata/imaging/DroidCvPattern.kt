@@ -220,6 +220,16 @@ class DroidCvPattern(
         return minMaxLocResult.maxVal <= 55
     }
 
+    override fun averageBrightness(): Double =
+        when (mat.channels()) {
+            1 -> Core.mean(mat).`val`[0]
+            else -> Mat().use { gray ->
+                val conversion = if (mat.channels() == 4) Imgproc.COLOR_BGRA2GRAY else Imgproc.COLOR_BGR2GRAY
+                Imgproc.cvtColor(mat, gray, conversion)
+                Core.mean(gray).`val`[0]
+            }
+        }
+
     override fun floodFill(x: Double, y: Double, maxDiff: Double, newValue: Double): Pattern {
         val point = Point(x, y)
         this.mat.floodFill(point, maxDiff, newValue)

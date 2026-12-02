@@ -72,6 +72,11 @@ interface Pattern : AutoCloseable {
 
     fun isBlack(): Boolean
 
+    /**
+     * The mean grayscale brightness of the image, from 0 (black) to 255 (white).
+     */
+    fun averageBrightness(): Double
+
     fun floodFill(x: Double, y: Double, maxDiff: Double, newValue: Double): Pattern
 
     fun fillText(): Pattern

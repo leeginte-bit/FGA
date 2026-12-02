@@ -215,6 +215,8 @@ class BattleConfigCore(
 
     val autoChooseTarget = maker.bool("auto_choose_target")
 
+    val smartBattle = maker.bool("smart_battle")
+
     val addRaidTurnDelay = maker.bool("add_raid_delay")
 
     val raidTurnDelaySeconds = maker.stringAsInt("raid_delay_seconds", 3)

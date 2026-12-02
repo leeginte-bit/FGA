@@ -52,6 +52,11 @@ interface ImageMatcher {
     fun isBlack(region: Region): Boolean
 
     /**
+     * The mean grayscale brightness of the [Region], from 0 (black) to 255 (white).
+     */
+    fun brightness(region: Region): Double
+
+    /**
      * Checks if all images in the map exist in their respective regions.
      *
      * @param items a [Map] of [Region] and [Pattern] pairs
@@ -183,6 +188,11 @@ class RealImageMatcher @Inject constructor(
                     color = if (it) HighlightColor.Success else HighlightColor.Error
                 )
             }
+
+    override fun brightness(region: Region) =
+        screenshotManager.getScreenshot()
+            .crop(transform.toImage(region))
+            .use { it.averageBrightness() }
 
     override fun isBlack(region: Region) =
         screenshotManager.getScreenshot()

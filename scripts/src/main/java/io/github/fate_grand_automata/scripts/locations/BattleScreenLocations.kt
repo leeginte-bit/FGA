@@ -5,6 +5,7 @@ import io.github.fate_grand_automata.scripts.models.FieldSlot
 import io.github.fate_grand_automata.scripts.models.OrderChangeMember
 import io.github.fate_grand_automata.scripts.models.ServantTarget
 import io.github.fate_grand_automata.scripts.models.Skill
+import io.github.fate_grand_automata.scripts.models.skill1
 import io.github.fate_grand_automata.scripts.models.skill2
 import io.github.fate_grand_automata.scripts.models.skill3
 import io.github.lib_automata.Location
@@ -130,4 +131,38 @@ class BattleScreenLocations @Inject constructor(
     val servantNpChangeTurnsRegion = Region(29, 354, 28, 34) + servantDetailsFaceCardRegion.location
 
     val battleSafeMiddleOfScreenClick = Location(0, 550).xFromCenter()
+
+    /**
+     * The fillable part of the NP gauge of the Servant in [slot], without its end caps.
+     * Placed relative to the Servant's first skill, like the other per-Servant regions.
+     * Measured on wide screenshots (JP, NA, KR); the narrow layout assumes the same offset.
+     */
+    fun npGaugeRegion(slot: FieldSlot) =
+        locate(slot.skill1()).let {
+            Region(
+                it.x + NpGaugeRegionOffsetX,
+                it.y + NpGaugeRegionOffsetY,
+                NpGaugeSegmentWidth * NpGaugeSegments,
+                6
+            )
+        }
+
+    /** One of the [NpGaugeSegments] equal parts of [npGaugeRegion], from the left. */
+    fun npGaugeSegmentRegion(slot: FieldSlot, segment: Int) =
+        npGaugeRegion(slot).let {
+            Region(it.x + segment * NpGaugeSegmentWidth, it.y, NpGaugeSegmentWidth, it.height)
+        }
+
+    /** The close button of the dialog that asks for a skill's target or choice. */
+    val skillTargetCloseRegion = Region(850, 230, 140, 140).xFromCenter()
+
+    /** Closes the skill target or choice dialog without using the skill. */
+    val skillTargetCloseClick = Location(916, 302).xFromCenter()
+
+    companion object {
+        const val NpGaugeSegments = 38
+        private const val NpGaugeSegmentWidth = 7
+        private const val NpGaugeRegionOffsetX = 167
+        private const val NpGaugeRegionOffsetY = 199
+    }
 }

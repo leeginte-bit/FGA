@@ -31,6 +31,7 @@ class VariantPatternTest {
         override fun threshold(value: Double): Pattern = this
         override fun isWhite() = false
         override fun isBlack() = false
+        override fun averageBrightness() = 0.0
         override fun floodFill(x: Double, y: Double, maxDiff: Double, newValue: Double): Pattern = this
         override fun fillText(): Pattern = this
         override fun close() {

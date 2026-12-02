@@ -5,6 +5,7 @@ enum class Images(val path: String) {
     ServantExist("servant_exist.png"),
     TargetDanger("target_danger.png"),
     TargetServant("target_servant.png"),
+    SkillTargetClose("skill_target_close.png"),
     Buster("buster.png"),
     Arts("art.png"),
     Quick("quick.png"),

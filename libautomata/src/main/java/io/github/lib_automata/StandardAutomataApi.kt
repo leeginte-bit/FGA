@@ -55,6 +55,8 @@ class StandardAutomataApi @Inject constructor(
 
     override fun Region.isBlack() = imageMatcher.isBlack(this)
 
+    override fun Region.brightness() = imageMatcher.brightness(this)
+
     override fun Region.detectText(outlinedText: Boolean, upscale: Boolean): String {
         screenshotManager.getScreenshot()
             .crop(transform.toImage(this))

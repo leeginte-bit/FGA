@@ -31,6 +31,12 @@ interface IBattleConfig {
     var spam: List<ServantSpamConfig>
     val autoChooseTarget: Boolean
 
+    /**
+     * Decide skills and NPs every turn from the battle screen, instead of following
+     * [skillCommand] and the skill spam settings.
+     */
+    val smartBattle: Boolean
+
     val server: GameServer?
 
     val addRaidTurnDelay: Boolean

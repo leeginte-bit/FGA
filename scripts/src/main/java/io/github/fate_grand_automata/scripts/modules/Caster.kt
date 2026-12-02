@@ -133,6 +133,43 @@ class Caster @Inject constructor(
     fun castServantSkill(skill: Skill.Servant, target: ServantTarget?) =
         castSkill(skill, target)
 
+    /**
+     * Uses a Servant skill without knowing whether it asks for a target.
+     *
+     * If the target dialog opens, [target] is chosen. A dialog that is still open after that
+     * asks for something else (e.g. a choice between effects), so it is closed without using
+     * the skill.
+     *
+     * @return false if the skill was not used because its dialog had to be closed
+     */
+    fun castServantSkillAutoTarget(skill: Skill.Servant, target: ServantTarget): Boolean {
+        locations.battle.locate(skill).click()
+
+        confirmSkillUse()
+
+        val targetDialog = images[Images.SkillTargetClose]
+        val dialogRegion = locations.battle.skillTargetCloseRegion
+
+        if (dialogRegion.exists(targetDialog, timeout = prefs.skillDelay)) {
+            selectSkillTarget(target)
+
+            if (dialogRegion.exists(targetDialog, timeout = 0.5.seconds)) {
+                locations.battle.skillTargetCloseClick.click()
+                waitForAnimationToFinish()
+
+                return false
+            }
+        }
+
+        // Close the window that opens up if skill is on cool-down
+        // Also triggers skill speedup for FGO servers with that feature
+        locations.battle.extraInfoWindowCloseClick.click()
+
+        waitForAnimationToFinish()
+
+        return true
+    }
+
     fun castServantSkill(skill: Skill.Servant, targets: List<ServantTarget>) =
         castSkill(skill, targets)
 

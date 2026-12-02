@@ -98,6 +98,8 @@ class VariantPattern(variants: List<Pattern>) : Pattern {
 
     override fun isBlack() = primary.isBlack()
 
+    override fun averageBrightness() = primary.averageBrightness()
+
     override fun floodFill(x: Double, y: Double, maxDiff: Double, newValue: Double) =
         primary.floodFill(x, y, maxDiff, newValue)
 

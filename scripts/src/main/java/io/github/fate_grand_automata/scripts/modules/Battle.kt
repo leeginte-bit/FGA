@@ -7,6 +7,7 @@ import io.github.fate_grand_automata.scripts.models.NPUsage
 import io.github.fate_grand_automata.scripts.models.ParsedCard
 import io.github.fate_grand_automata.scripts.models.Skill
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
+import io.github.fate_grand_automata.scripts.modules.smart.SmartBattle
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
@@ -24,7 +25,8 @@ class Battle @Inject constructor(
     private val skillSpam: SkillSpam,
     private val shuffleChecker: ShuffleChecker,
     private val stageTracker: StageTracker,
-    private val autoChooseTarget: AutoChooseTarget
+    private val autoChooseTarget: AutoChooseTarget,
+    private val smartBattle: SmartBattle
 ) : IFgoAutomataApi by api {
     init {
         prefs.stopAfterThisRun = false
@@ -78,8 +80,12 @@ class Battle @Inject constructor(
 
         servantTracker.beginTurn()
 
-        val npUsage = autoSkill.execute(state.stage, state.turn)
-        skillSpam.spamSkills()
+        val npUsage = if (battleConfig.smartBattle) {
+            smartBattle.playTurn()
+        } else {
+            autoSkill.execute(state.stage, state.turn)
+                .also { skillSpam.spamSkills() }
+        }
 
         val cards = clickAttack()
             .takeUnless { shouldShuffle(it, npUsage) }

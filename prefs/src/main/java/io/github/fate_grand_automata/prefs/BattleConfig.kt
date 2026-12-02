@@ -34,6 +34,8 @@ internal class BattleConfig(
 
     override val autoChooseTarget by prefs.autoChooseTarget
 
+    override val smartBattle by prefs.smartBattle
+
     override val server by prefs.server.map(
         defaultValue = null,
         convert = { it.asGameServer() },
